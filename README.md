@@ -76,8 +76,8 @@ If none of those has a value, the server is skipped and a warning is logged.
         "userConfig": true,
         // Turn off parts you don't want: instructions, prompts, skills, agents, mcp
         "disable": ["mcp"],
-        // Values for ${input:...} in MCP configs
-        "inputs": { "api-key": "{env:MY_API_KEY}" },
+        // Values for ${input:...} in MCP configs. For secrets, prefer the COPILOT_BRIDGE_INPUT_<ID> environment variable
+        "inputs": { "region": "eu-west-1" },
         // Copilot model names to OpenCode models
         "models": { "Claude Sonnet 4.5 (copilot)": "github-copilot/claude-sonnet-4.5" },
         // Reload when files change (default: true)
