@@ -19,6 +19,10 @@ updates:
     patterns: ["*"]
     multi-ecosystem-group: all-dependencies
     versioning-strategy: increase
+    ignore:
+      # typescript-eslint does not support TypeScript 7 yet. Remove once it does.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
