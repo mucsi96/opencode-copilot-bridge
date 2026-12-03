@@ -85,13 +85,44 @@ describe("agents", () => {
     expect(openCode.agent("fast")?.model).toEqual({ providerID: "github-copilot", id: "gpt-5-mini" })
   })
 
-  it("leaves the model unset and explains how to map it when there is no mapping", async () => {
+  it("derives a GitHub Copilot model from the display name when there is no mapping", async () => {
     const { openCode, warnings } = await startWithFiles({
-      workspace: { ".github/agents/fast.agent.md": agentFile("description: Fast\nmodel: GPT-5 mini (copilot)") },
+      workspace: {
+        ".github/agents/fast.agent.md": agentFile("description: Fast\nmodel: GPT-5 mini (copilot)"),
+        ".github/agents/ship.agent.md": agentFile("description: Ships\nmodel: ['GPT-6 Luna', 'Claude Sonnet 4.5']"),
+      },
     })
 
-    expect(openCode.agent("fast")?.model).toBeUndefined()
-    expect(warnings).toContain('Agent "fast": map model "GPT-5 mini (copilot)" in the plugin\'s "models" option to use it')
+    expect(openCode.agent("fast")?.model).toEqual({ providerID: "github-copilot", id: "gpt-5-mini" })
+    expect(openCode.agent("ship")?.model).toEqual({ providerID: "github-copilot", id: "gpt-6-luna" })
+    expect(warnings).toEqual([])
+  })
+
+  it("uses another provider for derived models when configured", async () => {
+    const { openCode } = await startWithFiles({
+      workspace: { ".github/agents/ship.agent.md": agentFile("description: Ships\nmodel: GPT-6 Luna") },
+      options: { modelProvider: "openai" },
+    })
+
+    expect(openCode.agent("ship")?.model).toEqual({ providerID: "openai", id: "gpt-6-luna" })
+  })
+
+  it("leaves the model unset and explains how to map it when it cannot be used", async () => {
+    const { openCode, warnings } = await startWithFiles({
+      workspace: { ".github/agents/odd.agent.md": agentFile("description: Odd\nmodel: my provider/some model") },
+    })
+
+    expect(openCode.agent("odd")?.model).toBeUndefined()
+    expect(warnings).toContain('Agent "odd": map model "my provider/some model" in the plugin\'s "models" option to use it')
+  })
+
+  it("maps the todo tool to OpenCode's todo list", async () => {
+    const { openCode, warnings } = await startWithFiles({
+      workspace: { ".github/agents/planner.agent.md": agentFile("description: Plans\ntools: [read, todo]") },
+    })
+
+    expect(openCode.agent("planner")?.permissions).toContainEqual({ action: "todowrite", resource: "*", effect: "allow" })
+    expect(warnings).toEqual([])
   })
 
   it("skips agents without a description, as Copilot does", async () => {

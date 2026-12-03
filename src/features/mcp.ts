@@ -1,4 +1,4 @@
-import { Mcp } from "@opencode/plugin"
+import type { Mcp } from "@opencode/plugin"
 import type { McpServer } from "../discovery/model.ts"
 import type { FeatureContext, FeatureHandle } from "../host.ts"
 
@@ -13,8 +13,11 @@ export async function registerMcpServers({ host, store }: FeatureContext): Promi
   return { reload: () => host.mcp.reload() }
 }
 
+/**
+ * Plain data rather than `Mcp.LocalConfig`/`Mcp.RemoteConfig` instances, so the plugin needs nothing from
+ * `@opencode/plugin` at runtime. OpenCode decodes the config with its own schema.
+ */
 function toServerConfig(server: McpServer): Mcp.ServerConfig {
-  return server.type === "local"
-    ? new Mcp.LocalConfig({ ...server, command: [...server.command] })
-    : new Mcp.RemoteConfig(server)
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
+  return server.type === "local" ? { ...server, command: [...server.command] } : { ...server }
 }

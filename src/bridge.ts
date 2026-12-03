@@ -1,5 +1,5 @@
 import { homedir } from "node:os"
-import { loadCatalog, summarize } from "./discovery/catalog.ts"
+import { describeCatalog, loadCatalog, summarize } from "./discovery/catalog.ts"
 import { resolveLocations, watchTargets, type WatchTarget } from "./discovery/locations.ts"
 import { EMPTY_CATALOG, type Catalog } from "./discovery/model.ts"
 import { registerAgents } from "./features/agents.ts"
@@ -9,6 +9,7 @@ import { registerPrompts } from "./features/prompts.ts"
 import { registerSkills } from "./features/skills.ts"
 import type { FeatureContext, FeatureHandle, Host } from "./host.ts"
 import { parseOptions, type Feature } from "./options.ts"
+import { defaultLogFile, fileDiagnostics, type WriteDiagnostics } from "./shared/diagnostics.ts"
 import { createConsoleLogger, type Logger } from "./shared/logger.ts"
 import { watchFolders, type StopWatching } from "./shared/watch.ts"
 
@@ -17,6 +18,8 @@ export interface BridgeDependencies {
   readonly env: Readonly<Record<string, string | undefined>>
   readonly logger: Logger
   readonly watch: (targets: readonly WatchTarget[], onChange: () => void) => StopWatching
+  /** Defaults to a log file, see the `logFile` option. */
+  readonly diagnostics?: WriteDiagnostics
 }
 
 const defaultDependencies: BridgeDependencies = {
@@ -36,13 +39,34 @@ const FEATURES: Readonly<Record<Feature, (context: FeatureContext) => Promise<Fe
 
 /** Loads the Copilot configuration, wires it into OpenCode and keeps it current. Returns a cleanup function. */
 export async function startBridge(host: Host, overrides: Partial<BridgeDependencies> = {}): Promise<() => void> {
-  const { home, env, logger, watch } = { ...defaultDependencies, ...overrides }
+  const { home, env, logger: console, watch, diagnostics } = { ...defaultDependencies, ...overrides }
   const options = parseOptions(host.options)
-  const locations = resolveLocations({ workspace: host.location.directory, home, userConfig: options.userConfig })
+  const write = diagnostics ?? createDiagnostics(options.logFile, home, env)
+  const logger: Logger = {
+    info: (message) => {
+      console.info(message)
+      write([message])
+    },
+    warn: (message) => {
+      console.warn(message)
+      write([`warning: ${message}`])
+    },
+  }
+  const locations = resolveLocations({
+    workspace: host.location.directory,
+    home,
+    userConfig: options.userConfig,
+    env,
+  })
 
   const store: { current: Catalog } = { current: EMPTY_CATALOG }
   const refresh = async () => {
     store.current = await loadCatalog(locations, options, env)
+    write([
+      `loading for ${locations.workspace}`,
+      `searched ${[...locations.configRoots, ...locations.skillDirs, ...locations.instructionDirs, ...locations.mcpFiles].join(", ")}`,
+      ...describeCatalog(store.current, locations).map((line) => `loaded ${line}`),
+    ])
     store.current.warnings.forEach((warning) => {
       logger.warn(warning)
     })
@@ -62,4 +86,13 @@ export async function startBridge(host: Host, overrides: Partial<BridgeDependenc
         logger.warn(`Reload failed: ${error instanceof Error ? error.message : String(error)}`)
       })
   })
+}
+
+function createDiagnostics(
+  logFile: string | false | undefined,
+  home: string,
+  env: Readonly<Record<string, string | undefined>>,
+): WriteDiagnostics {
+  if (logFile === false) return () => undefined
+  return fileDiagnostics(logFile ?? defaultLogFile(home, env))
 }

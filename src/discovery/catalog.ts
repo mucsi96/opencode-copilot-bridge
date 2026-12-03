@@ -1,7 +1,7 @@
 import type { BridgeOptions, Feature } from "../options.ts"
 import { discoverAgents } from "./agents.ts"
 import { discoverInstructions } from "./instructions.ts"
-import type { CopilotLocations } from "./locations.ts"
+import { displayPath, type CopilotLocations } from "./locations.ts"
 import { discoverMcpServers } from "./mcp.ts"
 import type { Catalog } from "./model.ts"
 import { discoverPrompts } from "./prompts.ts"
@@ -45,4 +45,18 @@ export function summarize(catalog: Catalog): string {
   ] as const
   const parts = counts.filter(([count]) => count > 0).map(([count, label]) => `${count} ${label}${count === 1 ? "" : "s"}`)
   return parts.length > 0 ? `Loaded ${parts.join(", ")}` : "No Copilot configuration found"
+}
+
+/** Everything that was loaded, one line per item, for the diagnostics log. */
+export function describeCatalog(catalog: Catalog, locations: CopilotLocations): string[] {
+  const show = (path: string) => displayPath(locations, path)
+  return [
+    ...catalog.instructions.map(
+      (item) => `instruction ${item.id}${item.applyTo.length > 0 ? ` (applyTo ${item.applyTo.join(", ")})` : ""}`,
+    ),
+    ...catalog.prompts.map((item) => `prompt /${item.name} from ${show(item.path)}`),
+    ...catalog.skills.map((item) => `skill ${item.name} from ${show(item.path)}`),
+    ...catalog.agents.map((item) => `agent ${item.name} from ${show(item.path)}`),
+    ...[...catalog.mcpServers].map(([name, server]) => `MCP server ${name} (${server.type})`),
+  ]
 }

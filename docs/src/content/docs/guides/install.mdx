@@ -20,16 +20,32 @@ You need **OpenCode 2**. Older versions have a different plugin API and won't lo
    ```
 
 2. Start OpenCode in a repo that has Copilot files. OpenCode installs the package from npm
-   the first time.
+   the first time. The package has no dependencies, so that's a single small download.
 
 3. Check it worked. Type `/` and your prompt files should be in the list. Press <kbd>Tab</kbd>
    to cycle agents and your Copilot agents should be there too.
 
 </Steps>
 
+### Without npm
+
+The published package is one self-contained file, `dist/index.js`. If you can't install from npm,
+unpack the tarball from the [releases](https://github.com/mucsi96/opencode-copilot-bridge/releases)
+(or run `npm pack` on a machine that can) and drop it into a plugins folder:
+
+```sh
+mkdir -p ~/.config/opencode/plugins/copilot-bridge
+tar xzf mucsi96-opencode-copilot-bridge-*.tgz --strip-components=1 -C ~/.config/opencode/plugins/copilot-bridge
+```
+
+It needs nothing else next to it, not even a `node_modules` folder. You can also unpack it
+anywhere and list that folder in `plugins` (`"plugins": ["/path/to/copilot-bridge"]`).
+
 <Aside type="tip">
-  Nothing showed up? Check the OpenCode logs. The plugin logs a warning for anything it had to
-  skip, like an agent tool it couldn't map or an MCP input with no value.
+  Nothing showed up? Look at `~/.local/state/opencode/copilot-bridge.log` (or
+  `$XDG_STATE_HOME/opencode/copilot-bridge.log`). Every time the plugin loads it writes which
+  folders it searched, everything it loaded, and why it skipped anything, like an agent tool it
+  couldn't map or an MCP input with no value. Warnings also go to the OpenCode logs.
 </Aside>
 
 ## Options
@@ -48,8 +64,12 @@ The defaults are fine for most people. If you want to change something, use the 
         "disable": ["mcp"],
         // values for ${input:...} in MCP configs
         "inputs": { "region": "eu-west-1" },
-        // map Copilot model names to OpenCode models
-        "models": { "Claude Sonnet 4.5 (copilot)": "github-copilot/claude-sonnet-4.5" },
+        // map Copilot model names that don't translate on their own
+        "models": { "Claude Sonnet 4.5 (copilot)": "anthropic/claude-sonnet-4-5" },
+        // provider for models derived from Copilot names (default: "github-copilot")
+        "modelProvider": "github-copilot",
+        // diagnostics log; false turns it off (default: ~/.local/state/opencode/copilot-bridge.log)
+        "logFile": false,
         // reload when files change (default: true)
         "watch": true
       }
