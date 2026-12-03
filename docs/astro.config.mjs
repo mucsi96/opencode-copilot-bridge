@@ -14,6 +14,7 @@ export default defineConfig({
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/mucsi96/opencode-copilot-bridge' },
       ],
+      customCss: ['./src/styles/custom.css'],
       editLink: {
         baseUrl: 'https://github.com/mucsi96/opencode-copilot-bridge/edit/main/docs/',
       },

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 40 425 230" fill="none">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="460" y2="0">
+      <stop offset="0" stop-color="#a855f7"/>
+      <stop offset=".5" stop-color="#ec4899"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#a855f7" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="3"/></filter>
+    <style>
+      .float1 { animation: float 5s ease-in-out infinite; }
+      .float2 { animation: float 5s ease-in-out infinite -2.5s; }
+      .dot { opacity: 0; animation: travel 2.4s linear infinite; offset-path: path('M118 170 Q240 70 362 170'); }
+      .d2 { animation-delay: -.8s; } .d3 { animation-delay: -1.6s; }
+      .blink { animation: blink 1s steps(1) infinite; }
+      @keyframes float { 50% { transform: translateY(-8px); } }
+      @keyframes travel { from { offset-distance: 0%; opacity: 0; } 15%, 85% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+      @keyframes blink { 50% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+
+  <ellipse cx="240" cy="165" rx="210" ry="105" fill="url(#glow)"/>
+
+  <!-- left: stack of instruction / prompt files -->
+  <g class="float1">
+    <rect x="44" y="118" width="76" height="96" rx="10" fill="#1e1b2e" stroke="#6b4fa0" stroke-width="2" transform="rotate(-10 82 166)"/>
+    <rect x="50" y="114" width="76" height="96" rx="10" fill="#241f38" stroke="#8b5cf6" stroke-width="2" transform="rotate(-4 88 162)"/>
+    <rect x="56" y="110" width="76" height="96" rx="10" fill="#2a2342" stroke="url(#g)" stroke-width="2.5"/>
+    <path d="M110 110 v14 h22" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="68" y="140" font-family="ui-monospace,monospace" font-size="13" font-weight="700" fill="#c4b5fd">.md</text>
+    <rect x="68" y="152" width="50" height="5" rx="2.5" fill="#a855f7" opacity=".8"/>
+    <rect x="68" y="164" width="38" height="5" rx="2.5" fill="#ec4899" opacity=".7"/>
+    <rect x="68" y="176" width="46" height="5" rx="2.5" fill="#a855f7" opacity=".5"/>
+    <rect x="68" y="188" width="28" height="5" rx="2.5" fill="#f97316" opacity=".6"/>
+  </g>
+
+  <!-- bridge -->
+  <path d="M118 170 Q240 70 362 170" stroke="url(#g)" stroke-width="10" stroke-linecap="round" opacity=".25" filter="url(#blur)"/>
+  <path d="M118 170 Q240 70 362 170" stroke="url(#g)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M118 190 L362 190" stroke="url(#g)" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <g stroke="url(#g)" stroke-width="2" opacity=".6">
+    <path d="M160 140 V190"/><path d="M200 124 V190"/><path d="M240 120 V190"/>
+    <path d="M280 124 V190"/><path d="M320 140 V190"/>
+  </g>
+
+  <!-- data flowing across -->
+  <circle class="dot" r="6" fill="#f0abfc"/>
+  <circle class="dot d2" r="5" fill="#fb923c"/>
+  <circle class="dot d3" r="4" fill="#c084fc"/>
+
+  <!-- right: terminal -->
+  <g class="float2">
+    <rect x="350" y="114" width="104" height="92" rx="12" fill="#18151f" stroke="url(#g)" stroke-width="2.5"/>
+    <path d="M350 126 a12 12 0 0 1 12 -12 h80 a12 12 0 0 1 12 12 v8 h-104 z" fill="#2a2342"/>
+    <circle cx="364" cy="125" r="3.5" fill="#f87171"/>
+    <circle cx="376" cy="125" r="3.5" fill="#fbbf24"/>
+    <circle cx="388" cy="125" r="3.5" fill="#4ade80"/>
+    <text x="364" y="160" font-family="ui-monospace,monospace" font-size="15" font-weight="700" fill="#f0abfc">&gt;_</text>
+    <rect x="388" y="149" width="9" height="14" fill="#f0abfc" class="blink"/>
+    <rect x="364" y="174" width="60" height="5" rx="2.5" fill="#a855f7" opacity=".6"/>
+    <rect x="364" y="186" width="40" height="5" rx="2.5" fill="#f97316" opacity=".5"/>
+  </g>
+
+  <!-- sparkles -->
+  <g fill="#f0abfc">
+    <path d="M240 52 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" opacity=".9"/>
+    <path d="M400 70 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" opacity=".6"/>
+    <path d="M70 76 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" opacity=".6"/>
+  </g>
+</svg>
