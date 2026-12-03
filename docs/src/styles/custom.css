@@ -1,0 +1,27 @@
+:root {
+  --sl-color-accent-low: #2a1450;
+  --sl-color-accent: #a855f7;
+  --sl-color-accent-high: #e9d5ff;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #f3e8ff;
+  --sl-color-accent: #7e22ce;
+  --sl-color-accent-high: #3b0764;
+}
+
+/* Gradient hero title on the splash page */
+.hero h1 {
+  background: linear-gradient(120deg, #a855f7, #ec4899 50%, #f97316);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Cards lift on hover */
+.card {
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--sl-color-accent);
+}

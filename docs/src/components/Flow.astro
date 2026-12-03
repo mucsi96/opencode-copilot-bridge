@@ -1,0 +1,125 @@
+---
+// A simple left-to-right flow: each item is a node, joined by animated arrows.
+interface Node {
+  icon: string;
+  title: string;
+  text?: string;
+  highlight?: boolean;
+}
+interface Props {
+  nodes: Node[];
+}
+const { nodes } = Astro.props;
+---
+
+<div class="flow not-content">
+  {
+    nodes.map((node, i) => (
+      <>
+        {i > 0 && <div class="arrow" aria-hidden="true"><span /></div>}
+        <div class:list={['node', { highlight: node.highlight }]} style={`--delay: ${i * 120}ms`}>
+          <div class="icon">{node.icon}</div>
+          <div class="title">{node.title}</div>
+          {node.text && <div class="text" set:html={node.text} />}
+        </div>
+      </>
+    ))
+  }
+</div>
+
+<style>
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 2rem 0;
+  }
+  .node {
+    flex: 1;
+    min-width: 0;
+    padding: 1.25rem 1rem;
+    border-radius: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-gray-6);
+    text-align: center;
+    animation: pop 0.5s ease both;
+    animation-delay: var(--delay);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .node:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px -10px var(--sl-color-accent);
+  }
+  .node.highlight {
+    border-color: var(--sl-color-accent);
+    background: linear-gradient(135deg, var(--sl-color-accent-low), var(--sl-color-gray-6));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--sl-color-accent) 15%, transparent);
+  }
+  .icon {
+    font-size: 2rem;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .title {
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+  .text {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+    margin-top: 0.25rem;
+  }
+  .arrow {
+    flex: 0 0 2.5rem;
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+  .arrow span {
+    width: 100%;
+    height: 3px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--sl-color-accent) 0 8px,
+      transparent 8px 14px
+    );
+    background-size: 14px 3px;
+    animation: dash 0.8s linear infinite;
+  }
+  .arrow::after {
+    content: '';
+    position: absolute;
+    right: -2px;
+    border: 6px solid transparent;
+    border-left-color: var(--sl-color-accent);
+  }
+  @keyframes dash {
+    to { background-position: 14px 0; }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  }
+  @media (max-width: 40rem) {
+    .flow { flex-direction: column; }
+    .arrow { flex-basis: 2rem; justify-content: center; }
+    .arrow span {
+      width: 3px;
+      height: 100%;
+      background: repeating-linear-gradient(180deg, var(--sl-color-accent) 0 8px, transparent 8px 14px);
+      background-size: 3px 14px;
+      animation-name: dash-v;
+    }
+    .arrow::after {
+      right: auto;
+      bottom: -2px;
+      border-left-color: transparent;
+      border-top-color: var(--sl-color-accent);
+    }
+    @keyframes dash-v {
+      to { background-position: 0 14px; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .node, .arrow span { animation: none; }
+  }
+</style>
