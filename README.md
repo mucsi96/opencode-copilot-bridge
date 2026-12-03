@@ -11,7 +11,7 @@ Add it to `opencode.json`:
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": ["opencode-copilot-bridge"]
+  "plugins": ["@mucsi96/opencode-copilot-bridge"]
 }
 ```
 
@@ -70,7 +70,7 @@ If none of those has a value, the server is skipped and a warning is logged.
 {
   "plugins": [
     {
-      "package": "opencode-copilot-bridge",
+      "package": "@mucsi96/opencode-copilot-bridge",
       "options": {
         // Load from ~/.copilot as well as the project (default: true)
         "userConfig": true,
@@ -110,3 +110,10 @@ Ideas came from [opencode-rosetta](https://github.com/willem445/opencode-rosetta
 ## License
 
 MIT
+
+## Releasing
+
+Publishing to npm uses [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC), so no npm token is stored in the repository.
+
+1. Bump `version` in `package.json` and merge to `main`.
+2. Create a GitHub release with tag `v<version>`; the `Publish` workflow runs the checks and publishes with provenance.

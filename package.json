@@ -1,5 +1,5 @@
 {
-  "name": "opencode-copilot-bridge",
+  "name": "@mucsi96/opencode-copilot-bridge",
   "version": "0.1.0",
   "description": "OpenCode 2 plugin that loads your GitHub Copilot setup (instructions, prompts, skills, agents and MCP servers) in memory",
   "type": "module",
@@ -27,6 +27,10 @@
     "src",
     "!src/**/*.test.ts"
   ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "engines": {
     "node": ">=22"
   },
