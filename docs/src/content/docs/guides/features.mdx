@@ -1,0 +1,51 @@
+---
+title: What gets loaded
+description: Every Copilot file the plugin reads and what it turns into.
+---
+
+| Copilot file | In OpenCode |
+| --- | --- |
+| `.github/copilot-instructions.md`, `~/.copilot/copilot-instructions.md` | added to every request |
+| `.github/instructions/**/*.instructions.md` with `applyTo` | added once the session reads or edits a matching file |
+| `.github/prompts/*.prompt.md` | slash commands |
+| `.github/skills/*/SKILL.md` | skills |
+| `.github/agents/*.agent.md`, `.github/chatmodes/*.chatmode.md` | agents |
+| `.vscode/mcp.json`, `~/.copilot/mcp-config.json` | MCP servers |
+
+The `instructions/`, `prompts/`, `skills/` and `agents/` folders under `~/.copilot/` are read too.
+
+## Prompt files
+
+Run them like any command: `/review focus on security`.
+
+- `${input:name}` is filled from `name=value` arguments first, then from plain words in order.
+  Whatever's left over goes at the end of the prompt.
+- If an input has no value, the model sees its placeholder (`${input:name:component name}` becomes
+  `<component name>`) and can ask you for it.
+- `${workspaceFolder}` and `${workspaceFolderBasename}` work.
+- Files the prompt links to, like `[guide](../../docs/guide.md)`, are attached.
+- If the prompt sets `agent`, the session switches to that agent first.
+
+## Agents
+
+- The agent's body is added on top of OpenCode's default prompt, it doesn't replace it.
+- `tools` becomes permissions. Built-in names (`search/codebase`, `editFiles`, `runInTerminal`,
+  `web/fetch`, …) and MCP tools (`github/*`, `github/get_issue`) are mapped.
+- `agents` limits which subagents it may call.
+- `user-invocable: false` makes it a subagent only. `disable-model-invocation: true` makes it a
+  primary agent only.
+- `model` is used if you mapped it in the `models` option, or if it's already written as
+  `provider/model`.
+
+## MCP servers
+
+`${env:NAME}`, `${workspaceFolder}` and `${userHome}` are filled in. For `${input:...}`, see
+[MCP secrets](/opencode-copilot-bridge/guides/install/#mcp-secrets).
+
+## Not supported (yet)
+
+- Instruction files without `applyTo`. Copilot only uses them when you attach them manually,
+  and OpenCode has no equivalent.
+- Interactive input prompts for MCP servers.
+
+Missing something you use? [Open an issue](https://github.com/mucsi96/opencode-copilot-bridge/issues).
