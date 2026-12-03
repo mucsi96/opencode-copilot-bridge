@@ -20,26 +20,12 @@ You need **OpenCode 2**. Older versions have a different plugin API and won't lo
    ```
 
 2. Start OpenCode in a repo that has Copilot files. OpenCode installs the package from npm
-   the first time. The package has no dependencies, so that's a single small download.
+   the first time.
 
 3. Check it worked. Type `/` and your prompt files should be in the list. Press <kbd>Tab</kbd>
    to cycle agents and your Copilot agents should be there too.
 
 </Steps>
-
-### Without npm
-
-The published package is one self-contained file, `dist/index.js`. If you can't install from npm,
-unpack the tarball from the [releases](https://github.com/mucsi96/opencode-copilot-bridge/releases)
-(or run `npm pack` on a machine that can) and drop it into a plugins folder:
-
-```sh
-mkdir -p ~/.config/opencode/plugins/copilot-bridge
-tar xzf mucsi96-opencode-copilot-bridge-*.tgz --strip-components=1 -C ~/.config/opencode/plugins/copilot-bridge
-```
-
-It needs nothing else next to it, not even a `node_modules` folder. You can also unpack it
-anywhere and list that folder in `plugins` (`"plugins": ["/path/to/copilot-bridge"]`).
 
 <Aside type="tip">
   Nothing showed up? Look at `~/.local/state/opencode/copilot-bridge.log` (or

@@ -35,12 +35,16 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --external:@opencode/plugin --outfile=dist/index.js",
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --packages=external --outfile=dist/index.js",
     "prepack": "npm run build",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "npm run build && E2E=1 vitest run test/e2e",
     "check": "npm run typecheck && npm run lint && npm test && npm run build"
+  },
+  "dependencies": {
+    "picomatch": "^4.0.3",
+    "yaml": "^2.8.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -49,11 +53,9 @@
     "@types/picomatch": "^4.0.3",
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
-    "picomatch": "^4.0.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.1.2",
-    "yaml": "^2.8.1"
+    "vitest": "^5.1.2"
   },
   "main": "./dist/index.js"
 }

@@ -5,7 +5,7 @@ on:
     types: [published]
 
 permissions:
-  contents: write
+  contents: read
   id-token: write
 
 jobs:
@@ -27,8 +27,3 @@ jobs:
       - name: Verify tag matches package version
         run: test "${GITHUB_REF_NAME#v}" = "$(node -p "require('./package.json').version")"
       - run: npm publish --access public
-      # A self-contained tarball for installs without npm access
-      - run: npm pack
-      - run: gh release upload "$GITHUB_REF_NAME" mucsi96-opencode-copilot-bridge-*.tgz
-        env:
-          GH_TOKEN: ${{ github.token }}
