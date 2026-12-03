@@ -110,3 +110,10 @@ Ideas came from [opencode-rosetta](https://github.com/willem445/opencode-rosetta
 ## License
 
 MIT
+
+## Releasing
+
+Publishing to npm uses [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC), so no npm token is stored in the repository.
+
+1. Bump `version` in `package.json` and merge to `main`.
+2. Create a GitHub release with tag `v<version>`; the `Publish` workflow runs the checks and publishes with provenance.
