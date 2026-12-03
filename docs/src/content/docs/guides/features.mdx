@@ -10,9 +10,20 @@ description: Every Copilot file the plugin reads and what it turns into.
 | `.github/prompts/*.prompt.md` | slash commands |
 | `.github/skills/*/SKILL.md` | skills |
 | `.github/agents/*.agent.md`, `.github/chatmodes/*.chatmode.md` | agents |
-| `.vscode/mcp.json`, `~/.copilot/mcp-config.json` | MCP servers |
+| `.vscode/mcp.json`, `.mcp.json`, `.github/mcp.json`, `~/.copilot/mcp-config.json` | MCP servers |
 
-The `instructions/`, `prompts/`, `skills/` and `agents/` folders under `~/.copilot/` are read too.
+## Where it looks
+
+- **The project, up to the Git root.** If you start OpenCode in a subfolder (say `packages/app`), the
+  plugin reads the files above from that folder and every parent up to the repository root. The
+  nearest one wins when two define the same agent, prompt, skill or MCP server.
+- **Your Copilot home.** The `instructions/`, `prompts/`, `skills/` and `agents/` folders,
+  `copilot-instructions.md` and `mcp-config.json` under `~/.copilot/` are read too. Set
+  `COPILOT_HOME` to use another folder.
+- **`COPILOT_SKILLS_DIRS`**: extra skill folders, separated by commas.
+- **`COPILOT_CUSTOM_INSTRUCTIONS_DIRS`**: extra instruction folders, separated by commas. From each
+  one the plugin reads `AGENTS.md`, `copilot-instructions.md` and `.github/copilot-instructions.md`
+  (added to every request) and `instructions/` and `.github/instructions/` (with `applyTo`).
 
 ## Prompt files
 
@@ -34,8 +45,12 @@ Run them like any command: `/review focus on security`.
 - `agents` limits which subagents it may call.
 - `user-invocable: false` makes it a subagent only. `disable-model-invocation: true` makes it a
   primary agent only.
-- `model` is used if you mapped it in the `models` option, or if it's already written as
-  `provider/model`.
+- `model` works as written. Copilot's display names become GitHub Copilot models in OpenCode:
+  `GPT-6 Luna` turns into `github-copilot/gpt-6-luna` and `Claude Sonnet 4.5 (copilot)` into
+  `github-copilot/claude-sonnet-4.5`. Names already written as `provider/model` are used as they
+  are. Use the `models` option when a name doesn't translate, and `modelProvider` to use
+  another provider.
+- `todo` maps to OpenCode's todo list.
 
 ## MCP servers
 

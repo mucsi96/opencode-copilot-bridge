@@ -1,5 +1,6 @@
-import { Model, Provider } from "@opencode/plugin"
+import type { Model, Provider } from "@opencode/plugin"
 import type { CopilotAgent } from "../discovery/model.ts"
+import type { BridgeOptions } from "../options.ts"
 import type { FeatureContext, FeatureHandle } from "../host.ts"
 import { translateToolAccess } from "../translate/tool-access.ts"
 
@@ -22,7 +23,7 @@ export async function registerAgents({ host, store, options, logger }: FeatureCo
       if (access.unknownTools.length > 0) {
         reportOnce(`Agent "${agent.name}": no OpenCode match for tools ${access.unknownTools.join(", ")}`)
       }
-      const model = resolveModel(agent, options.models)
+      const model = resolveModel(agent, options)
       if (agent.model && !model) {
         reportOnce(`Agent "${agent.name}": map model "${agent.model}" in the plugin's "models" option to use it`)
       }
@@ -45,14 +46,27 @@ function agentMode(agent: CopilotAgent): "all" | "primary" | "subagent" {
   return "all"
 }
 
-/** Uses the `models` option, or the name itself when it is already a `provider/model` reference. */
-function resolveModel(agent: CopilotAgent, models: Readonly<Record<string, string>>) {
+/**
+ * Uses the `models` option, the name itself when it is already a `provider/model` reference,
+ * or else derives one from Copilot's display name: `GPT-6 Luna (copilot)` becomes `github-copilot/gpt-6-luna`.
+ */
+export function resolveModel(agent: Pick<CopilotAgent, "model">, options: Pick<BridgeOptions, "models" | "modelProvider">) {
   if (!agent.model) return undefined
-  const reference = models[agent.model] ?? agent.model
+  const reference = options.models[agent.model] ?? toReference(agent.model, options.modelProvider)
   const slash = reference.indexOf("/")
-  if (slash <= 0 || /\s/.test(reference)) return undefined
+  if (slash <= 0 || slash === reference.length - 1 || /\s/.test(reference)) return undefined
   return {
-    providerID: Provider.ID.make(reference.slice(0, slash)),
-    id: Model.ID.make(reference.slice(slash + 1)),
+    providerID: reference.slice(0, slash) as Provider.ID,
+    id: reference.slice(slash + 1) as Model.ID,
   }
+}
+
+function toReference(name: string, provider: string): string {
+  if (name.includes("/")) return name
+  const id = name
+    .replace(/\s*\([^)]*\)\s*$/, "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+  return id === "" ? name : `${provider}/${id}`
 }

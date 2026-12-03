@@ -24,7 +24,7 @@ Options are described [on the site](https://mucsi96.github.io/opencode-copilot-b
 
 ```sh
 npm install
-npm run check      # types, lint and tests
+npm run check      # types, lint, tests and the bundle in dist/
 npm run test:e2e   # needs opencode installed
 ```
 

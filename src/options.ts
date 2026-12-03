@@ -11,7 +11,11 @@ export interface BridgeOptions {
   readonly inputs: Readonly<Record<string, string>>
   /** Copilot model names mapped to OpenCode `provider/model` references. */
   readonly models: Readonly<Record<string, string>>
+  /** Provider for models derived from Copilot display names. */
+  readonly modelProvider: string
   readonly watch: boolean
+  /** Where to write the diagnostics log; `false` turns it off, `undefined` uses the default location. */
+  readonly logFile: string | false | undefined
 }
 
 export function parseOptions(raw: unknown): BridgeOptions {
@@ -21,7 +25,12 @@ export function parseOptions(raw: unknown): BridgeOptions {
     disabled: new Set(stringArray(options.disable).filter(isFeature)),
     inputs: stringRecord(options.inputs),
     models: stringRecord(options.models),
+    modelProvider:
+      typeof options.modelProvider === "string" && options.modelProvider.trim() !== ""
+        ? options.modelProvider.trim()
+        : "github-copilot",
     watch: options.watch !== false,
+    logFile: options.logFile === false ? false : typeof options.logFile === "string" ? options.logFile : undefined,
   }
 }
 

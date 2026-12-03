@@ -27,6 +27,10 @@ const TOOL_ACTIONS: Readonly<Record<string, readonly string[]>> = {
   agent: ["subagent"],
   runSubagent: ["subagent"],
   "vscode/askQuestions": ["question"],
+  todo: ["todowrite"],
+  todos: ["todowrite"],
+  manageTodoList: ["todowrite"],
+  manage_todo_list: ["todowrite"],
 }
 
 export interface ToolTranslation {

@@ -28,8 +28,10 @@ You need **OpenCode 2**. Older versions have a different plugin API and won't lo
 </Steps>
 
 <Aside type="tip">
-  Nothing showed up? Check the OpenCode logs. The plugin logs a warning for anything it had to
-  skip, like an agent tool it couldn't map or an MCP input with no value.
+  Nothing showed up? Look at `~/.local/state/opencode/copilot-bridge.log` (or
+  `$XDG_STATE_HOME/opencode/copilot-bridge.log`). Every time the plugin loads it writes which
+  folders it searched, everything it loaded, and why it skipped anything, like an agent tool it
+  couldn't map or an MCP input with no value. Warnings also go to the OpenCode logs.
 </Aside>
 
 ## Options
@@ -48,8 +50,12 @@ The defaults are fine for most people. If you want to change something, use the 
         "disable": ["mcp"],
         // values for ${input:...} in MCP configs
         "inputs": { "region": "eu-west-1" },
-        // map Copilot model names to OpenCode models
-        "models": { "Claude Sonnet 4.5 (copilot)": "github-copilot/claude-sonnet-4.5" },
+        // map Copilot model names that don't translate on their own
+        "models": { "Claude Sonnet 4.5 (copilot)": "anthropic/claude-sonnet-4-5" },
+        // provider for models derived from Copilot names (default: "github-copilot")
+        "modelProvider": "github-copilot",
+        // diagnostics log; false turns it off (default: ~/.local/state/opencode/copilot-bridge.log)
+        "logFile": false,
         // reload when files change (default: true)
         "watch": true
       }

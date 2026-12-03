@@ -12,12 +12,18 @@ export interface TestEnvironment {
   readonly home: string
   readonly openCode: FakeOpenCode
   readonly warnings: string[]
+  /** Lines written to the diagnostics log. */
+  readonly diagnostics: string[]
   /** Simulates a file change; the bridge reloads as it would after the watcher fires. */
   readonly changeFiles: (files: { workspace?: Files; home?: Files }) => Promise<void>
 }
 
 interface StartOptions extends Omit<FakeOpenCodeSetup, "directory"> {
   readonly workspace?: Files
+  /** Files in the folder that holds the workspace; `.git` there makes it the repository root. */
+  readonly parent?: Files
+  /** Where OpenCode runs, relative to the workspace. */
+  readonly directory?: string
   readonly home?: Files
   readonly env?: Record<string, string>
 }
@@ -34,23 +40,29 @@ export async function startWithFiles(options: StartOptions = {}): Promise<TestEn
   cleanups.push(() => rm(root, { recursive: true, force: true }))
   const workspace = join(root, "workspace")
   const home = join(root, "home")
+  await mkdir(workspace, { recursive: true })
+  await writeFiles(root, options.parent ?? {})
   await writeFiles(workspace, options.workspace ?? {})
   await writeFiles(home, options.home ?? {})
 
   const warnings: string[] = []
+  const diagnostics: string[] = []
   const logger: Logger = { info: () => undefined, warn: (message) => warnings.push(message) }
   let onChange: (() => void) | undefined
   const dependencies: BridgeDependencies = {
     home,
     env: options.env ?? {},
     logger,
+    diagnostics: (lines) => diagnostics.push(...lines),
     watch: (_targets, callback) => {
       onChange = callback
       return () => undefined
     },
   }
 
-  const openCode = new FakeOpenCode({ ...options, directory: workspace })
+  const directory = join(workspace, options.directory ?? "")
+  await mkdir(directory, { recursive: true })
+  const openCode = new FakeOpenCode({ ...options, directory })
   await startBridge(openCode.host, dependencies)
 
   return {
@@ -58,6 +70,7 @@ export async function startWithFiles(options: StartOptions = {}): Promise<TestEn
     home,
     openCode,
     warnings,
+    diagnostics,
     changeFiles: async (files) => {
       await writeFiles(workspace, files.workspace ?? {})
       await writeFiles(home, files.home ?? {})

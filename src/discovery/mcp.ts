@@ -9,28 +9,19 @@ import type { McpServer } from "./model.ts"
 
 type Entry = Record<string, unknown>
 
-interface ConfigFile {
-  readonly path: string
-  /** Where the servers live: VS Code uses `servers`, the Copilot CLI `mcpServers`. */
-  readonly serversKey: "servers" | "mcpServers"
-}
-
 export async function discoverMcpServers(
   locations: CopilotLocations,
   options: Pick<BridgeOptions, "inputs">,
   env: Readonly<Record<string, string | undefined>>,
 ): Promise<Discovered<[string, McpServer]>> {
-  const files: ConfigFile[] = [
-    ...locations.vscodeMcpFiles.map((path) => ({ path, serversKey: "servers" as const })),
-    ...locations.cliMcpFiles.map((path) => ({ path, serversKey: "mcpServers" as const })),
-  ]
   const result: Discovered<[string, McpServer]> = { items: [], warnings: [] }
   const seen = new Set<string>()
 
-  for (const file of files) {
-    const config = await readConfig(file.path, result.warnings, locations)
-    const servers = config?.[file.serversKey]
-    if (!config || !isRecord(servers)) continue
+  for (const path of locations.mcpFiles) {
+    const config = await readConfig(path, result.warnings, locations)
+    if (!config) continue
+    // VS Code lists servers under `servers`, the Copilot CLI and `.mcp.json` under `mcpServers`.
+    const servers = { ...recordOrEmpty(config.mcpServers), ...recordOrEmpty(config.servers) }
 
     const defaults = inputDefaults(config)
     const variables: VariableContext = {
@@ -43,7 +34,7 @@ export async function discoverMcpServers(
       if (seen.has(name)) continue
       const translated = isRecord(entry) ? translateServer(entry, variables) : { warning: "invalid entry" }
       if ("warning" in translated) {
-        result.warnings.push(`Skipped MCP server "${name}" in ${displayPath(locations, file.path)}: ${translated.warning}`)
+        result.warnings.push(`Skipped MCP server "${name}" in ${displayPath(locations, path)}: ${translated.warning}`)
         continue
       }
       seen.add(name)
@@ -148,4 +139,8 @@ function stringRecord(value: unknown): Record<string, string> | undefined {
   if (!isRecord(value)) return undefined
   const entries = Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string")
   return entries.length > 0 ? Object.fromEntries(entries) : undefined
+}
+
+function recordOrEmpty(value: unknown): Entry {
+  return isRecord(value) ? value : {}
 }
