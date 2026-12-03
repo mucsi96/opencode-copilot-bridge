@@ -88,6 +88,10 @@ If none of those has a value, the server is skipped and a warning is logged.
 }
 ```
 
+## Docs site
+
+The website lives in `docs/` (Astro Starlight) and deploys to GitHub Pages on every push to `main`. Run it locally with `cd docs && npm install && npm run dev`.
+
 ## Development
 
 ```sh

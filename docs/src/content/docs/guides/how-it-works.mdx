@@ -1,0 +1,88 @@
+---
+title: How it works
+description: What happens between your Copilot files and OpenCode.
+---
+
+The plugin never writes files. Everything happens in memory while OpenCode is running, so
+deleting it from `opencode.json` puts you exactly back where you were.
+
+## Startup
+
+When OpenCode loads the plugin, it looks in two places: the project and your home folder.
+
+```mermaid
+flowchart TD
+  start([OpenCode starts]) --> find
+
+  subgraph find [Find Copilot files]
+    direction LR
+    proj[".github/<br/>.vscode/mcp.json"]
+    home["~/.copilot/"]
+  end
+
+  find --> merge{"Same name in<br/>both places?"}
+  merge -- yes --> projwins[Keep the project one]
+  merge -- no --> keep[Keep it]
+  projwins & keep --> clash{"Already defined<br/>in OpenCode?"}
+  clash -- yes --> skip[Leave yours alone]
+  clash -- no --> add["Add to OpenCode:<br/>commands, agents,<br/>skills, MCP servers"]
+```
+
+The second check matters: if you already have an agent called `reviewer` in your OpenCode
+config, a Copilot agent with the same name won't replace it. Your own config always wins.
+
+## During a session
+
+Instructions are a bit different from the rest. The general ones are added to every request.
+The scoped ones (with `applyTo`) wait until they're actually relevant.
+
+```mermaid
+sequenceDiagram
+  participant You
+  participant OpenCode
+  participant Bridge as copilot-bridge
+  participant Model
+
+  You->>OpenCode: "fix the login form"
+  OpenCode->>Bridge: building the request
+  Bridge-->>OpenCode: + copilot-instructions.md
+  OpenCode->>Model: request
+  Model->>OpenCode: edit src/ui/Login.tsx
+  OpenCode->>Bridge: a file was touched
+  Note over Bridge: react.instructions.md<br/>has applyTo: "src/ui/**"
+  Bridge-->>OpenCode: add it to this session
+  OpenCode->>Model: next request now includes it
+```
+
+That way a big repo with a dozen instruction files doesn't stuff all of them into every prompt.
+Files without `applyTo` are skipped, because in Copilot you have to attach those by hand anyway.
+
+## When files change
+
+With `watch` on (the default), the plugin watches the folders it read from. Save a prompt file
+and the new version is used next time you run the command. No restart.
+
+## Agents and tools
+
+Copilot agents list the tools they're allowed to use. OpenCode uses permissions instead, so
+the plugin translates one into the other. Anything not in the list is denied.
+
+```mermaid
+flowchart LR
+  subgraph "reviewer.agent.md"
+    t1["search/codebase"]
+    t2["web/fetch"]
+    t3["github/*"]
+  end
+  subgraph "OpenCode permissions"
+    p1["grep, glob, read ✅"]
+    p2["webfetch ✅"]
+    p3["github MCP tools ✅"]
+    p4["everything else ❌"]
+  end
+  t1 --> p1
+  t2 --> p2
+  t3 --> p3
+```
+
+If a tool name has no OpenCode equivalent, you get a warning in the log and the agent works without it.

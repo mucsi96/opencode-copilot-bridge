@@ -1,0 +1,71 @@
+---
+title: Installing
+description: How to add the plugin to OpenCode and the options you can set.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+You need **OpenCode 2**. Older versions have a different plugin API and won't load it.
+
+<Steps>
+
+1. Add the plugin to your `opencode.json`. Put it in the project if only that repo needs it, or in
+   `~/.config/opencode/opencode.json` if you want it everywhere.
+
+   ```jsonc title="opencode.json"
+   {
+     "$schema": "https://opencode.ai/config.json",
+     "plugins": ["@mucsi96/opencode-copilot-bridge"]
+   }
+   ```
+
+2. Start OpenCode in a repo that has Copilot files. OpenCode installs the package from npm
+   the first time.
+
+3. Check it worked. Type `/` and your prompt files should be in the list. Press <kbd>Tab</kbd>
+   to cycle agents and your Copilot agents should be there too.
+
+</Steps>
+
+<Aside type="tip">
+  Nothing showed up? Check the OpenCode logs. The plugin logs a warning for anything it had to
+  skip, like an agent tool it couldn't map or an MCP input with no value.
+</Aside>
+
+## Options
+
+The defaults are fine for most people. If you want to change something, use the object form:
+
+```jsonc title="opencode.json"
+{
+  "plugins": [
+    {
+      "package": "@mucsi96/opencode-copilot-bridge",
+      "options": {
+        // also load ~/.copilot, not just the project (default: true)
+        "userConfig": true,
+        // skip parts you don't want: instructions, prompts, skills, agents, mcp
+        "disable": ["mcp"],
+        // values for ${input:...} in MCP configs
+        "inputs": { "region": "eu-west-1" },
+        // map Copilot model names to OpenCode models
+        "models": { "Claude Sonnet 4.5 (copilot)": "github-copilot/claude-sonnet-4.5" },
+        // reload when files change (default: true)
+        "watch": true
+      }
+    }
+  ]
+}
+```
+
+### MCP secrets
+
+Copilot asks you for `${input:...}` values in a popup. OpenCode can't do that, so the plugin
+looks for a value here, in this order:
+
+1. the `inputs` option above
+2. an env var called `COPILOT_BRIDGE_INPUT_<ID>`, so `api-key` becomes `COPILOT_BRIDGE_INPUT_API_KEY`
+3. the `default` in `mcp.json`
+
+For API keys please use the env var. Don't put them in `opencode.json`, it tends to end up in git.
+If none of the three has a value, that server is skipped.

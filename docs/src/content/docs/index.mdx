@@ -1,0 +1,77 @@
+---
+title: Copilot Bridge for OpenCode
+description: Use your GitHub Copilot instructions, prompts, skills, agents and MCP servers in OpenCode.
+template: splash
+hero:
+  tagline: Your team already wrote Copilot instructions, prompt files and agents. This plugin lets OpenCode use them as they are. No copying, no second set of files to keep in sync.
+  actions:
+    - text: Install it
+      link: /opencode-copilot-bridge/guides/install/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/mucsi96/opencode-copilot-bridge
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Why I made this
+
+I use OpenCode, most of my colleagues use Copilot in VS Code. The repos we share are full of
+`.github/copilot-instructions.md`, prompt files and custom agents, and I got tired of copying
+them into OpenCode's format and watching the copies go stale a week later.
+
+So the plugin just reads the Copilot files and hands them to OpenCode in memory. Nothing gets
+written to disk, and if someone changes a prompt file, OpenCode sees it without a restart.
+
+```jsonc title="opencode.json"
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["@mucsi96/opencode-copilot-bridge"]
+}
+```
+
+That's the whole setup.
+
+## What you get
+
+<CardGrid>
+  <Card title="Instructions" icon="document">
+    `copilot-instructions.md` goes into every request. Scoped `*.instructions.md` files kick in
+    when the session first touches a file matching `applyTo`.
+  </Card>
+  <Card title="Prompt files → commands" icon="seti:shell">
+    `review.prompt.md` becomes `/review`. `${input:...}` placeholders, linked files and the
+    `agent` field all work.
+  </Card>
+  <Card title="Custom agents" icon="rocket">
+    `*.agent.md` (and old `*.chatmode.md`) files turn into OpenCode agents, with their `tools`
+    list mapped to permissions.
+  </Card>
+  <Card title="Skills" icon="puzzle">
+    `.github/skills/*/SKILL.md` shows up as OpenCode skills.
+  </Card>
+  <Card title="MCP servers" icon="setting">
+    Servers from `.vscode/mcp.json` and `~/.copilot/mcp-config.json`, including `${env:...}` and
+    `${input:...}` variables.
+  </Card>
+  <Card title="Your personal setup too" icon="approve-check">
+    Stuff in `~/.copilot/` is loaded as well. If a project file has the same name, the project wins.
+  </Card>
+</CardGrid>
+
+## The short version of how it works
+
+```mermaid
+flowchart LR
+  subgraph Copilot files
+    A[".github/"]
+    B["~/.copilot/"]
+    C[".vscode/mcp.json"]
+  end
+  A & B & C --> P(["copilot-bridge"])
+  P --> O["OpenCode<br/>(in memory only)"]
+```
+
+More detail on the [how it works](/opencode-copilot-bridge/guides/how-it-works/) page.
