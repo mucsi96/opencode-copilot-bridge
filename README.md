@@ -11,7 +11,7 @@ Add it to `opencode.json`:
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": ["opencode-copilot-bridge"]
+  "plugins": ["@mucsi96/opencode-copilot-bridge"]
 }
 ```
 
@@ -70,7 +70,7 @@ If none of those has a value, the server is skipped and a warning is logged.
 {
   "plugins": [
     {
-      "package": "opencode-copilot-bridge",
+      "package": "@mucsi96/opencode-copilot-bridge",
       "options": {
         // Load from ~/.copilot as well as the project (default: true)
         "userConfig": true,
