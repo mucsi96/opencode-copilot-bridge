@@ -68,5 +68,12 @@ const { fromLabel, toLabel, rows } = Astro.props;
   .to-arrow {
     color: var(--sl-color-accent);
     font-weight: 700;
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+  @media (max-width: 40rem) {
+    .mapping { padding: 1rem 0.75rem; gap: 0.5rem 0.4rem; }
+    .pill { font-size: var(--sl-text-xs); padding: 0.3rem 0.55rem; white-space: nowrap; }
+    .to-arrow { font-size: 1rem; }
   }
 </style>

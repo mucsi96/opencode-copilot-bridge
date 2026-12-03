@@ -37,7 +37,7 @@ const { nodes } = Astro.props;
   .node {
     flex: 1;
     min-width: 0;
-    padding: 1.25rem 1rem;
+    padding: 1.25rem 0.75rem;
     border-radius: 1rem;
     border: 1px solid var(--sl-color-gray-5);
     background: var(--sl-color-gray-6);
@@ -70,7 +70,7 @@ const { nodes } = Astro.props;
     margin-top: 0.25rem;
   }
   .arrow {
-    flex: 0 0 2.5rem;
+    flex: 0 0 2rem;
     display: flex;
     align-items: center;
     position: relative;
@@ -101,7 +101,17 @@ const { nodes } = Astro.props;
   }
   @media (max-width: 40rem) {
     .flow { flex-direction: column; }
-    .arrow { flex-basis: 2rem; justify-content: center; }
+    .node {
+      display: grid;
+      grid-template-columns: 2.5rem 1fr;
+      column-gap: 0.75rem;
+      align-items: center;
+      text-align: left;
+      padding: 0.75rem 1rem;
+    }
+    .icon { grid-row: span 2; margin: 0; font-size: 1.75rem; }
+    .text { margin: 0; }
+    .arrow { flex-basis: 1.5rem; justify-content: center; }
     .arrow span {
       width: 3px;
       height: 100%;
