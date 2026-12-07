@@ -48,7 +48,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@opencode/plugin": "^2.4.3",
+    "@opencode/plugin": "^2.4.4",
     "@types/node": "^26.6.11",
     "@types/picomatch": "^4.0.3",
     "esbuild": "^0.28.2",
